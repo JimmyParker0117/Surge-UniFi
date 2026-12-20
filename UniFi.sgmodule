@@ -1,0 +1,14 @@
+#!name=UniFi 内外网智能切换
+#!desc=家庭 Wi-Fi 访问 UniFi 本地管理页面，其他网络保持云端访问。v1.0.0
+#!category=网络管理
+#!arguments=home_ssid,local_ip
+#!arguments-desc=home_ssid 填写家庭 Wi-Fi 名称（区分大小写）；local_ip 填写 UniFi 控制台内网 IPv4 地址（不含 https://）。参数保存在本地。
+
+[Rule]
+AND,((SUBNET,SSID:{{{home_ssid}}}),(IP-CIDR,{{{local_ip}}}/32,no-resolve)),DIRECT
+
+[Script]
+UniFi Home Redirect = type=http-request,pattern=^https://unifi\.ui\.com/?(\?[^#]*)?$,script-path=https://raw.githubusercontent.com/JimmyParker0117/Surge-UniFi/main/unifi-redirect.js,argument="{{{home_ssid}}}|{{{local_ip}}}",requires-body=false,timeout=5
+
+[MITM]
+hostname = %APPEND% unifi.ui.com
